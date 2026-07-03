@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심리학 실험 프로그램</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>심리학 실험 프로그램</h1>
+            <p>스트룹 과제 & 클릭 반응 테스트</p>
+        </header>
+
+        <!-- 메인 화면 -->
+        <div id="mainScreen" class="screen active">
+            <div class="menu">
+                <h2>실험을 선택하세요</h2>
+                <button class="btn btn-primary" onclick="startParticipantInfo()">시작</button>
+            </div>
+        </div>
+
+        <!-- 참가자 정보 입력 -->
+        <div id="participantScreen" class="screen">
+            <div class="form-container">
+                <h2>참가자 정보 입력</h2>
+                <form id="participantForm">
+                    <div class="form-group">
+                        <label for="participant_id">참가자 ID:</label>
+                        <input type="text" id="participant_id" name="participant_id" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">나이:</label>
+                        <input type="number" id="age" name="age" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">성별:</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">선택하세요</option>
+                            <option value="남성">남성</option>
+                            <option value="여성">여성</option>
+                            <option value="기타">기타</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="selectExperiment()">다음</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 실험 선택 -->
+        <div id="experimentSelectScreen" class="screen">
+            <div class="menu">
+                <h2>실험을 선택하세요</h2>
+                <button class="btn btn-secondary" onclick="selectStroop()">스트룹 과제</button>
+                <button class="btn btn-secondary" onclick="selectClickReaction()">클릭 반응 테스트</button>
+                <button class="btn btn-back" onclick="goBack()">뒤로</button>
+            </div>
+        </div>
+
+        <!-- 난이도 및 보상 설정 -->
+        <div id="settingsScreen" class="screen">
+            <div class="form-container">
+                <h2>실험 설정</h2>
+                <form id="settingsForm">
+                    <div class="form-group">
+                        <label for="difficulty">난이도:</label>
+                        <select id="difficulty" name="difficulty" required>
+                            <option value="Easy">쉬움 (Easy)</option>
+                            <option value="Normal" selected>보통 (Normal)</option>
+                            <option value="Hard">어려움 (Hard)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reward">보상:</label>
+                        <select id="reward" name="reward" required>
+                            <option value="true">있음 (True)</option>
+                            <option value="false">없음 (False)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="trialCount">시도 횟수:</label>
+                        <input type="number" id="trialCount" name="trialCount" value="10" min="1" required>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="startExperiment()">실험 시작</button>
+                    <button type="button" class="btn btn-back" onclick="goBack()">뒤로</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 스트룹 과제 실험 -->
+        <div id="stroopScreen" class="screen">
+            <div class="experiment-container">
+                <div class="progress">
+                    <span id="trialProgress">시도 1/10</span>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+                <div class="stimulus-area">
+                    <div id="stroopWord" class="stroop-word">단어</div>
+                </div>
+                <div class="button-group">
+                    <button class="color-btn red" onclick="stroopAnswer('빨강')" data-color="빨강">빨강</button>
+                    <button class="color-btn green" onclick="stroopAnswer('초록')" data-color="초록">초록</button>
+                    <button class="color-btn blue" onclick="stroopAnswer('파랑')" data-color="파랑">파랑</button>
+                    <button class="color-btn yellow" onclick="stroopAnswer('노랑')" data-color="노랑">노랑</button>
+                </div>
+                <div class="info">
+                    <p>글자의 <strong>색상</strong>을 클릭하세요 (단어의 의미가 아니라)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 클릭 반응 테스트 -->
+        <div id="clickReactionScreen" class="screen">
+            <div class="experiment-container">
+                <div class="progress">
+                    <span id="clickTrialProgress">시도 1/10</span>
+                    <div class="progress-bar">
+                        <div id="clickProgressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+                <div id="clickArea" class="click-area" onclick="clickReactionClick()">
+                    <p id="clickInstruction">준비하세요...</p>
+                </div>
+                <div class="info">
+                    <p>화면의 색이 <strong>녹색</strong>으로 바뀌면 최대한 빠르게 클릭하세요!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 실험 완료 -->
+        <div id="resultsScreen" class="screen">
+            <div class="results-container">
+                <h2>실험 완료</h2>
+                <div class="summary-stats">
+                    <div class="stat">
+                        <span class="stat-label">평균 반응시간:</span>
+                        <span id="avgReactionTime" class="stat-value">0ms</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">정확도:</span>
+                        <span id="accuracyResult" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">오류율:</span>
+                        <span id="errorRateResult" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">무응답 비율:</span>
+                        <span id="omissionRateResult" class="stat-value">0%</span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="resultsChart"></canvas>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="downloadCSV()">CSV 다운로드</button>
+                    <button class="btn btn-secondary" onclick="viewAllResults()">모든 결과 보기</button>
+                    <button class="btn btn-secondary" onclick="restartExperiment()">다시 실험</button>
+                    <button class="btn btn-back" onclick="goToMain()">메인으로</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 모든 결과 보기 -->
+        <div id="allResultsScreen" class="screen">
+            <div class="results-container">
+                <h2>전체 실험 결과</h2>
+                <div class="filter-group">
+                    <select id="filterExperiment" onchange="updateAllResultsChart()">
+                        <option value="">모든 실험</option>
+                        <option value="Stroop">스트룹 과제</option>
+                        <option value="Click Reaction">클릭 반응 테스트</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="allResultsChart"></canvas>
+                </div>
+                <div class="table-container">
+                    <table id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th>참가자 ID</th>
+                                <th>실험 유형</th>
+                                <th>시도</th>
+                                <th>반응시간(ms)</th>
+                                <th>정확도</th>
+                                <th>난이도</th>
+                                <th>보상</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="downloadAllCSV()">전체 결과 CSV 다운로드</button>
+                    <button class="btn btn-back" onclick="goToResults()">이전으로</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
